@@ -31,6 +31,10 @@ int aot_fps_session_take_error(AotFpsMenuError *out){
     if(!out || !error_pending)return 0;
     *out=deferred_error;error_pending=0;return 1;
 }
+int aot_fps_session_defer_error(AotSettingsResult error,unsigned requested,unsigned retained){
+    if(job.phase || error_pending || !aot_fps_supported(requested) || !aot_fps_supported(retained))return 0;
+    deferred_error=(AotFpsMenuError){error,requested,retained};error_pending=1;return 1;
+}
 void aot_fps_session_commit_poll(void){
     if(!job.phase)return;
     int result=aot_fps_session_outcome(job.ticket);

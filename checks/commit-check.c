@@ -33,5 +33,12 @@ int main(void){
  /* Native display recovery confirms retained policy but never rewrites config. */
  current++;outcome=1;assert(aot_fps_session_defer(current,144,144,path,0));aot_fps_session_commit_poll();assert(stores==3);
  queued=0;assert(!aot_fps_session_defer(current,240,144,path,1)&&!aot_fps_session_commit_busy());
+ /* Watchdog-stop notice shares the slot: never replaces a pending error or
+  * runs beside a commit job, which reports its own outcome. */
+ assert(aot_fps_session_defer_error(AOT_SETTINGS_RUNTIME_ERROR,0,60)&&!aot_fps_session_defer_error(AOT_SETTINGS_IO_ERROR,144,0));
+ assert(aot_fps_session_take_error(&e)&&e.error==AOT_SETTINGS_RUNTIME_ERROR&&e.requested_target==0&&e.retained_target==60);
+ queued=1;current++;outcome=0;assert(aot_fps_session_defer(current,144,0,path,1)&&!aot_fps_session_defer_error(AOT_SETTINGS_RUNTIME_ERROR,0,60));
+ outcome=1;aot_fps_session_commit_poll();assert(stores==4&&stored==144&&!aot_fps_session_take_error(&e));
+ assert(!aot_fps_session_defer_error(AOT_SETTINGS_RUNTIME_ERROR,1,60)&&!aot_fps_session_take_error(&e));
  return 0;
 }

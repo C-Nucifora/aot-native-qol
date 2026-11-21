@@ -1,7 +1,7 @@
 # Existing portable checks included
 
-Six original, existing synthetic host checks are included, with their source
-bodies unchanged and without game fixtures or absolute paths:
+Six original, existing synthetic host checks are included, extended only with
+regression cases for review fixes, and without game fixtures or absolute paths:
 
 - repeat-check.c: press/release/repeat timing at multiple rates and stock30 bypass.
 - camera-check.c: wall-time angular equivalence and unknown/relative input bypass.
@@ -10,7 +10,8 @@ bodies unchanged and without game fixtures or absolute paths:
   ownership cleanup. Filesystem calls are mocked; it writes no real settings.
 - native-state-check.c: Apply/recovery state and failure restoration callbacks.
 - commit-check.c: process-lifetime copied transaction, matching outcome and
-  persistence/rollback coordination with mocked session/storage callbacks.
+  persistence/rollback coordination with mocked session/storage callbacks, and
+  a watchdog-stop Retry notice that never replaces a pending error or job.
 
 Run sh tools/check_portable.sh. It uses Clang with AddressSanitizer and UBSan,
 fails on any sanitizer report, keeps assertions enabled, writes executables

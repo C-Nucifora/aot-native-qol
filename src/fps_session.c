@@ -38,7 +38,7 @@ void * __stdcall CreateThread(void *,size_t,unsigned long (__stdcall *)(void *),
 void __stdcall Sleep(unsigned long);
 #include "fps_session_private_guards.h"
 static struct {
-    unsigned enabled,loaded,last_effective;
+    unsigned enabled,loaded,last_effective,stop_reported;
     FpsSessionPhase last_phase;
     _Atomic(unsigned) stop;
     void *log,*pin;
@@ -150,12 +150,22 @@ static void owner_events(void){
     }
     aot_fps_session_commit_poll();
     FpsSessionStatus status;
-    if(fps_native_get_status(&status) &&
-       (status.phase!=session.last_phase || status.effective_target!=session.last_effective)){
+    if(!fps_native_get_status(&status))return;
+    if(status.phase!=session.last_phase || status.effective_target!=session.last_effective){
         session.last_phase=status.phase;session.last_effective=status.effective_target;
         event("session phase",(unsigned)status.phase);
         event("effective pacing target;0 uncapped only when ACTIVE",status.effective_target);
         if(status.phase==FPS_SESSION_FATAL)aot_fps_session_fail_reason(AOT_FPS_FAIL_OWNER_STATUS);
+    }
+    /* A watchdog stop holds stock until an explicit Apply, whether the owner
+     * returned through Wait (FAILED) or a mode setter (SUSPENDED). Offer the
+     * native Retry once per stop instead of leaving the saved target off. */
+    if(!status.watchdog_stop_requested)session.stop_reported=0;
+    else if(!session.stop_reported && status.selected_target!=60 &&
+            (status.phase==FPS_SESSION_FAILED || status.phase==FPS_SESSION_SUSPENDED) &&
+            aot_fps_session_defer_error(AOT_SETTINGS_RUNTIME_ERROR,status.selected_target,60)){
+        session.stop_reported=1;
+        event("watchdog stop holds stock60; Options offers Retry;0 means Unlimited",status.selected_target);
     }
 }
 static unsigned long __stdcall session_wait(void *handle,unsigned long timeout){

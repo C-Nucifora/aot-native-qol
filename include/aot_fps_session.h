@@ -18,6 +18,9 @@ int aot_fps_session_defer_rollback(uint64_t,unsigned requested,unsigned retained
 void aot_fps_session_commit_poll(void);
 int aot_fps_session_commit_busy(void);
 int aot_fps_session_take_error(AotFpsMenuError *);
+/* Queues an error for the next Options open. Refused while a commit job runs
+ * (it reports its own outcome) or another error is still pending. */
+int aot_fps_session_defer_error(AotSettingsResult,unsigned requested,unsigned retained);
 /* Stable fatal-site identifiers. Age of an owner heartbeat is not fatal. */
 enum {
  AOT_FPS_FAIL_UNSPECIFIED=1, AOT_FPS_FAIL_LOAD_REQUEST=2,
