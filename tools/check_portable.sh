@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 mkdir -p build/checks
 # Clang only; a general CC (often gcc) is ignored. AOT_CHECK_CC may name a clang.
 compiler=${AOT_CHECK_CC:-clang}
-for name in repeat camera ui-clock settings native-state native-state-session commit; do
+for name in repeat camera ui-clock settings native-state native-state-session commit patch; do
  flags=
  case "$name" in
  repeat) units=src/repeat_adapter.c;;
@@ -15,6 +15,7 @@ for name in repeat camera ui-clock settings native-state native-state-session co
  native-state) units='src/native_fps_state.c src/settings.c';;
  native-state-session) units='src/native_fps_state.c src/settings.c';flags=-DAOT_FPS_SESSION;;
  commit) units=src/fps_commit.c;;
+ patch) units=src/patch.c;;
  esac
  "$compiler" -std=c11 -O1 -g -Wall -Wextra -Werror -Wno-ignored-attributes \
   -UNDEBUG -DAOT_API= -fsanitize=address,undefined -fno-sanitize-recover=undefined $flags -Iinclude \
@@ -36,4 +37,4 @@ GUARDS
  -UNDEBUG -DAOT_API= -fsanitize=address,undefined -fno-sanitize-recover=undefined -fdeclspec -DFOCUS_HOST_CHECK \
  "$focus/host_checks.c" "$focus/focus_asi.c" "$focus/patch.c" -o "$focus/check"
 "$focus/check"
-printf '%s\n' 'PASS eight portable host checks; no game data or process access'
+printf '%s\n' 'PASS nine portable host checks; no game data or process access'

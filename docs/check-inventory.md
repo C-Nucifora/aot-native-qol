@@ -23,18 +23,25 @@ The separate focus module's existing check is run as well:
   guard bytes and copies the module sources beside them in build/checks/focus,
   so a locally generated private_guards.h is never compiled into the check.
 
-One check was added in review, because the shipped build defines AOT_FPS_SESSION
-and the original native-state check covers only the other variant:
+Checks were added in review for code the original checks did not reach:
 
 - native-state-session-check.c: the shipped variant of native_fps_state.c, where
   finish_apply runs the original once, never persists and leaves applying set
-  for the menu, while display recovery still records display_restored.
+  for the menu, while display recovery still records display_restored. The
+  shipped build defines AOT_FPS_SESSION; native-state-check.c covers the other
+  variant.
+- patch-check.c: the core patch engine, src/patch.c. Every patch is validated
+  before the first write; a protect or cache failure at any patch rolls back to
+  identical bytes and page protection; image bounds, page crossing, overlap,
+  the 192-patch limit, rel32 limits and the near-allocation window. Its stubs
+  model page protection and fail if a byte changes while its page is not
+  writable.
 
 Run sh tools/check_portable.sh. It uses Clang with AddressSanitizer and UBSan,
 fails on any sanitizer report, keeps assertions enabled, writes only in
 build/checks, and neither reads game files nor accesses a game process.
 It ignores CC; set AOT_CHECK_CC to use a specific Clang binary.
-Apart from the session-variant check, these are not new tests added to fill a
+Apart from the checks added in review, these are not new tests added to fill a
 checklist, and none of them is gameplay proof.
 
 Excluded private integration checks require generated original-image guards,
