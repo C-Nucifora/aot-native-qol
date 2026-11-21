@@ -30,7 +30,7 @@ python3 - <<'PY'
 from pathlib import Path
 s=Path('pe-check.txt').read_text()
 for x in ('IMAGE_FILE_MACHINE_AMD64','InitializeASI','AotFocusStatus','AotFocusRollbackCold','KERNEL32.dll','GetModuleHandleExW'):
-    assert x in s,x
-assert 'USER32.dll' not in s
+    if x not in s:raise SystemExit('Missing focus ASI property: '+x)
+if 'USER32.dll' in s:raise SystemExit('Unexpected USER32 import')
 print('AMD64 focus ASI built and exports/imports verified; NOT INSTALLED')
 PY
