@@ -80,6 +80,14 @@ Checks were added in review for code the original checks did not reach:
   bridge.c and fps_stage.c, so its x86 fail-fast instruction does not tie the
   check to x86 hosts; it does not change the shipped object. The notice's
   route through a native mode setter is not covered.
+- tools-check.py: Python unittest cases for the asset tooling, built from
+  synthetic in-memory inputs: asset_format.validate for both variants, every
+  header field and the record bounds; the C loader's header and size constants
+  agreeing with it; build_resolution_assets.py placing the four label tiles
+  and records without disturbing the original blocks; and the archive parser's
+  bounds in glyph_helpers.py (chunk framing, stored totals, terminator, table
+  extents, size limit). It reads and writes no file and replaces Pillow and
+  NumPy with empty modules, which the checked functions never use.
 - resolution-check.c: aot_resolution_prepare and aot_resolution_capability with
   a synthetic manifest: the stock table guard, the 13-entry tables, the rel32
   encoding for each origin kind, no published table or patch after any
@@ -87,7 +95,8 @@ Checks were added in review for code the original checks did not reach:
   resolution_runtime.c needs the generated manifest and is not covered.
 
 Run sh tools/check_portable.sh. It uses Clang with AddressSanitizer and UBSan,
-fails on any sanitizer report, keeps assertions enabled, writes only in
+and python3 with its standard library for tools-check.py. It fails on any
+sanitizer report or failed case, keeps assertions enabled, writes only in
 build/checks, and neither reads game files nor accesses a game process.
 It ignores CC; set AOT_CHECK_CC to use a specific Clang binary.
 Apart from the checks added in review, these are not new tests added to fill a
@@ -101,4 +110,5 @@ source fixtures/reports are not bundled. Local guard generation is available in
 tools with explicit supported-image inputs, but packaging a portable version of
 those integration harnesses remains a gap. No copied original instruction fixture
 is substituted. Existing glyph/BC3 and archive checks execute during local asset
-generation as documented; malformed archive regression fixtures remain private.
+generation as documented. tools-check.py covers malformed archive framing with
+synthetic data; regression fixtures made from real archives remain private.

@@ -4,6 +4,8 @@ Build executables on PATH, no automatic downloads:
 - sh, a POSIX shell, and mkdir, used by tools/build_core.sh.
 - Python 3 standard library only for core build generators. No pip packages.
   Tested Python3.14.8. Python software uses the PSF license and bundled notices.
+  tools/check_portable.sh also runs checks/tools-check.py with it; that needs
+  neither Pillow nor NumPy.
 - GNU objdump, tested Binutils2.47, for local instruction audit. Binutils uses
   GPL licensing; no executable is bundled or linked into the ASI.
 - clang, llvm-dlltool, llvm-readobj and lld-link, tested LLVM/LLD23.1.4. LLVM uses

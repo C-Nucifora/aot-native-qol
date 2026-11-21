@@ -70,4 +70,6 @@ GUARDS
 "$session/check"
 "$session/check" missing
 "$session/check" invalid
-printf '%s\n' 'PASS fourteen portable host checks; no game data or process access'
+# The asset tooling, from synthetic in-memory inputs; standard library only.
+python3 -I -B checks/tools-check.py
+printf '%s\n' 'PASS fifteen portable host checks; no game data or process access'
