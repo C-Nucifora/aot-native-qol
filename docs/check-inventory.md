@@ -36,6 +36,11 @@ Checks were added in review for code the original checks did not reach:
   the 192-patch limit, rel32 limits and the near-allocation window. Its stubs
   model page protection and fail if a byte changes while its page is not
   writable.
+- owned-files-check.c: SHA-256 known answers (the FIPS 180-2 examples, one
+  million 'a', and every length up to 200), exact read-only loading of owned
+  files with no leaked handle or allocation on any refusal, and the
+  supported-executable gate refusing a full-length file with other bytes. The
+  accepting case needs the real executable and is not covered.
 
 Run sh tools/check_portable.sh. It uses Clang with AddressSanitizer and UBSan,
 fails on any sanitizer report, keeps assertions enabled, writes only in
