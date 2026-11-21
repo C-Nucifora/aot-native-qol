@@ -72,5 +72,24 @@ int main(void) {
       dt=1./240; input=0x400;
       assert(repeat_controller(&a,s,0,2)==7); assert(s[0x34]==2 && !a.lanes[0].state);
     }
-    puts("repeat checks passed: 60/90/120/144/165/240/1000 Hz; edges, release, repeat spacing, 30 Hz passthrough, invalid clocks");
+    /* A counter above 19 is foreign state: the native result for that key
+     * stands. 19 is still the adapter's and advances to a repeat at 60 Hz. */
+    { static const unsigned char foreign[3]={20,25,255};
+      for(i=0;i<3;++i) { RepeatAdapter a=fresh(); unsigned char s[0xa0]={0};
+        dt=1./240; input=0x400; put(s+4,0x400); s[0x34]=foreign[i];
+        assert(repeat_controller(&a,s,0,1)==7); assert(s[0x34]==16 && (u32(s+12)&0x400));
+      }
+    }
+    { RepeatAdapter a=fresh(); unsigned char s[0xa0]={0};
+      dt=1./60; input=0x400; put(s+4,0x400); s[0x34]=19;
+      assert(repeat_controller(&a,s,0,1)==7); assert(s[0x34]==16 && (u32(s+12)&0x400));
+    }
+    /* Two lanes: a third input object stays native and evicts no lane mid-hold. */
+    { RepeatAdapter a=fresh(); unsigned char s1[0xa0]={0}, s2[0xa0]={0}, s3[0xa0]={0};
+      dt=1./240; input=0x400;
+      repeat_controller(&a,s1,0,1); repeat_controller(&a,s2,0,1);
+      assert(repeat_controller(&a,s3,0,1)==7); assert(s3[0x34]==1);
+      assert(a.lanes[0].state==s1 && a.lanes[1].state==s2 && s1[0x34]==0);
+    }
+    puts("repeat checks passed: 60/90/120/144/165/240/1000 Hz; edges, release, repeat spacing, 30 Hz passthrough, invalid clocks, foreign counters, third input object");
 }

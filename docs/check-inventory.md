@@ -4,9 +4,12 @@ Six original, existing synthetic host checks are included, extended in review
 with regression cases for fixes and with cases for gates and error paths they
 did not reach, and without game fixtures or absolute paths:
 
-- repeat-check.c: press/release/repeat timing at multiple rates and stock30 bypass.
-- camera-check.c: wall-time angular equivalence and unknown/relative input bypass.
-- ui-clock-check.c: duration, pause/time scale and no double correction.
+- repeat-check.c: press/release/repeat timing at multiple rates, stock30 bypass,
+  foreign repeat counters, and a third input object left native.
+- camera-check.c: wall-time angular equivalence, unknown/relative input bypass
+  and the pacing-0 gate.
+- ui-clock-check.c: duration, pause/time scale and its (0,16] range, and no
+  double correction.
 - settings-check.c: strict seven targets, mocked atomic IO failures, replacement
   of a crash-left temporary file and sidecar ownership cleanup, load errors
   (missing file versus I/O failure), the absolute drive/UNC path rule and its

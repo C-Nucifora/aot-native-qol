@@ -23,6 +23,10 @@ int main(void){
     sample.native_mode=2;assert(near(ui_clock_seconds(1.f/30,&sample),1.f/30));sample.native_mode=1;
     sample.time_scale=0;assert(ui_clock_seconds(0,&sample)==0);
     sample.time_scale=.25f;assert(near(ui_clock_seconds(.25f/60,&sample),.25f/240));
+    /* Time scale is corrected only within (0,16]; outside it passes through. */
+    sample.time_scale=16;assert(near(ui_clock_seconds(16.f/60,&sample),16.f/240));
+    sample.time_scale=17;assert(near(ui_clock_seconds(17.f/60,&sample),17.f/60));
+    sample.time_scale=0;assert(ui_clock_seconds(1e-8f,&sample)==1e-8f);
     sample.time_scale=1;sample.sim_seconds=1.f/240;
     sample.elapsed_seconds=1./120;assert(near(ui_clock_seconds(1.f/240,&sample),1.f/240));sample.elapsed_seconds=1./240;sample.sim_seconds=1.f/60;
     sample.current_frame=0;assert(near(ui_clock_seconds(1.f/60,&sample),1.f/60));sample.current_frame=1;

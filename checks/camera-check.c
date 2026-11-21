@@ -30,6 +30,8 @@ int main(void){
  sample.unit=CAMERA_INPUT_RATE;sample.native_mode=2;assert(camera_rate_sensitivity(&a,(void *)42,0,1.f/30)==2);
  sample.native_mode=1;sample.authorized=0;assert(camera_rate_sensitivity(&a,(void *)42,0,1.f/240)==2);
  sample.authorized=1;sample.owner_thread=0;assert(camera_rate_sensitivity(&a,(void *)42,0,1.f/240)==2);
+ /* Only native pacing 0 is corrected; other pacing modes pass through. */
+ sample.owner_thread=1;sample.pacing_mode=1;assert(camera_rate_sensitivity(&a,(void *)42,0,1.f/240)==2);sample.pacing_mode=0;
  sample.owner_thread=1;sample.elapsed_seconds=1;assert(fabs(camera_rate_sensitivity(&a,(void *)42,0,1)-6)<0.0001);
  sample.elapsed_seconds=NAN;assert(camera_rate_sensitivity(&a,(void *)42,0,1)==2);
  assert(calls);return 0;
