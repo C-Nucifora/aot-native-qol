@@ -41,6 +41,11 @@ Checks were added in review for code the original checks did not reach:
   files with no leaked handle or allocation on any refusal, and the
   supported-executable gate refusing a full-length file with other bytes. The
   accepting case needs the real executable and is not covered.
+- runtime-check.c: the frozen runtime/runtime.c, compiled as it is (no runtime
+  file is changed for the check), against a fake checkpoint backend: the target
+  set and intervals, session selection versus the bounded experiment, the
+  native 30 Hz hold, conflict versus held fatal, write failures and a clock
+  that runs backwards. runtime/native_backend.c is not covered.
 
 Run sh tools/check_portable.sh. It uses Clang with AddressSanitizer and UBSan,
 fails on any sanitizer report, keeps assertions enabled, writes only in
