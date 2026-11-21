@@ -49,11 +49,13 @@ int main(void){
  assert(aot_settings_store(path,60)==AOT_SETTINGS_IO_ERROR && !temp_owned);
  }
  fail_write=fail_flush=fail_close=0;
- AotFpsState state;aot_fps_open(&state,60);aot_fps_apply_begin(&state);
- assert(aot_fps_apply_persist(&state,1,path)==AOT_SETTINGS_IO_ERROR && state.committed==60 && !state.applying);
- fail_move=0;aot_fps_apply_begin(&state);
- assert(aot_fps_apply_persist(&state,1,path)==AOT_SETTINGS_OK && !state.applying);
- exists=held=1;aot_fps_apply_begin(&state);assert(aot_fps_apply_persist(&state,0,path)==AOT_SETTINGS_OK);exists=held=0;
+ /* Pending differs from committed, so commit, rollback and cancel are distinguishable. */
+ AotFpsState state;aot_fps_open(&state,60);state.pending=144;aot_fps_apply_begin(&state);
+ assert(aot_fps_apply_persist(&state,1,path)==AOT_SETTINGS_IO_ERROR && state.committed==60 && state.pending==60 && !state.applying);
+ fail_move=0;published[0]=0;state.pending=144;aot_fps_apply_begin(&state);
+ assert(aot_fps_apply_persist(&state,1,path)==AOT_SETTINGS_OK && !state.applying && state.committed==144 && state.pending==144 && !strcmp(published,"version=1\nfps=144\n"));
+ exists=held=1;state.pending=90;aot_fps_apply_begin(&state);
+ assert(aot_fps_apply_persist(&state,0,path)==AOT_SETTINGS_OK && state.committed==144 && state.pending==144 && !state.applying);exists=held=0;
  for(int phase=1;phase<=5;phase++){
   AotSidecar s={0};void *widget=0;assert(aot_sidecar_allocate(&s,(void *)42));
   for(int next=2;next<=phase;next++)assert(aot_sidecar_advance(&s,(AotSidecarPhase)next));
