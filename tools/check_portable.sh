@@ -41,4 +41,33 @@ GUARDS
  -UNDEBUG -DAOT_API= -fsanitize=address,undefined -fno-sanitize-recover=undefined -fdeclspec -DFOCUS_HOST_CHECK \
  "$focus/host_checks.c" "$focus/focus_asi.c" "$focus/patch.c" -o "$focus/check"
 "$focus/check"
-printf '%s\n' 'PASS thirteen portable host checks; no game data or process access'
+# The session glue over an unchanged copy of the backend, under the name
+# fps_session.c includes, beside SYNTHETIC guard values (not game data). Its
+# freestanding memcpy is renamed so the host C library keeps its own.
+session=build/checks/session
+mkdir -p "$session"
+cp runtime/native_backend.c "$session/fps_native_backend.c"
+cat > "$session/fps_session_private_guards.h" <<'GUARDS'
+/* SYNTHETIC guard values for the session host check; not game data. */
+#include "native_backend.h"
+static const uint8_t fps_flow_0[47]={0},fps_flow_1[148]={0},fps_flow_2[150]={0},
+ fps_flow_3[128]={0},fps_flow_4[72]={0},fps_flow_5[68]={0};
+static const FpsPrivateGuards fps_private_guards={.timing={0},.clock={0},.timestamp={0},
+ .wait_call={0},.simulation_cap={0xcd,0xcc,0x4c,0x3d},
+ .flow={{0xddf24,47,fps_flow_0},{0x439c40,148,fps_flow_1},{0x439de0,150,fps_flow_2},
+  {0x442600,128,fps_flow_3},{0xde6a0,72,fps_flow_4},{0xde760,68,fps_flow_5}},
+ .mode_calls={{0xdcd3a,{0xe8,0x21,0x1a,0x00,0x00}},{0xdcd48,{0xe8,0x53,0x19,0x00,0x00}},
+  {0xdd0e8,{0xe8,0xb3,0x15,0x00,0x00}},{0xdd472,{0xe8,0x29,0x12,0x00,0x00}},
+  {0xde837,{0xe9,0x24,0xff,0xff,0xff}},{0xde843,{0xe9,0x58,0xfe,0xff,0xff}},
+  {0xde859,{0xe8,0x42,0xfe,0xff,0xff}},{0xde899,{0xe8,0xc2,0xfe,0xff,0xff}},
+  {0x2db0d2,{0xe8,0xc9,0x35,0xe0,0xff}},{0x2db3fa,{0xe8,0xa1,0x32,0xe0,0xff}},
+  {0x2de5e1,{0xe8,0xba,0x00,0xe0,0xff}},{0x2de679,{0xe8,0x22,0x00,0xe0,0xff}}}};
+GUARDS
+"$compiler" -std=c11 -O1 -g -Wall -Wextra -Werror -Wno-ignored-attributes \
+ -UNDEBUG -DAOT_API= -fsanitize=address,undefined -fno-sanitize-recover=undefined \
+ -DAOT_FPS_SESSION_HOST_CHECK -Dmemcpy=fps_session_memcpy -I"$session" -Iruntime -Iinclude \
+ checks/session-check.c src/fps_session.c src/fps_commit.c src/patch.c runtime/runtime.c -o "$session/check"
+"$session/check"
+"$session/check" missing
+"$session/check" invalid
+printf '%s\n' 'PASS fourteen portable host checks; no game data or process access'

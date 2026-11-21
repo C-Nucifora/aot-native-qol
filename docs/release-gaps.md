@@ -14,9 +14,10 @@
    generated privately. The private migration and package reviews accepted this source-only form. Mod-authored instruction emitters
    remain source, including the camera relay's new XMM15-to-XMM2 argument copy.
 5. Six existing synthetic portable host checks for the core, the focus module's
-   existing check and six checks added in review (the shipped session variant,
-   the core patch engine, SHA-256 with owned-file loading, the frozen runtime.c
-   and native_backend.c, and resolution table preparation) are included.
+   existing check and seven checks added in review (the shipped session
+   variant, the core patch engine, SHA-256 with owned-file loading, the frozen
+   runtime.c and native_backend.c, resolution table preparation, and the
+   session glue) are included.
    Full native/image integration checks still need portability work and remain
    private.
 6. The reported nape stall passed a user-played replay on 12 November 2026. No broad claim of unchanged

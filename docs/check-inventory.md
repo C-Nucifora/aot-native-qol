@@ -67,6 +67,19 @@ Checks were added in review for code the original checks did not reach:
   previous policy; and the fatal stop when owned timing bytes change. The
   native mode setters cannot run on the host, so mode changes, and which relay
   reaches which setter, are not covered.
+- session-check.c: the shipped session glue, src/fps_session.c, over an
+  unchanged copy of the backend. Like the focus check, the script writes
+  synthetic guard values and copies the backend beside them in
+  build/checks/session. Built without AOT_FPS_TIMING. It covers start refusals
+  and arming, the full 64-bit tick in the launch line, owner events only at a
+  genuine owner Wait, the saved target loaded and applied at the first one
+  (missing or refused gives stock 60, run as separate variants), ticket
+  outcome and queued mapping, commit polling from the Wait, the watchdog-stop
+  Retry notice once per stop, the display gate and the fail-stops.
+  src/fps_session.c gained a compiled-out AOT_FPS_SESSION_HOST_CHECK seam, like
+  bridge.c and fps_stage.c, so its x86 fail-fast instruction does not tie the
+  check to x86 hosts; it does not change the shipped object. The notice's
+  route through a native mode setter is not covered.
 - resolution-check.c: aot_resolution_prepare and aot_resolution_capability with
   a synthetic manifest: the stock table guard, the 13-entry tables, the rel32
   encoding for each origin kind, no published table or patch after any

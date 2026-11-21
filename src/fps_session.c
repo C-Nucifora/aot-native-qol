@@ -96,7 +96,11 @@ _Noreturn void aot_fps_session_fail_reason(unsigned reason){
     snapshot(reason,1);
     event("FATAL session ownership/rollback; process stop, no off-thread restore",reason);
     TerminateProcess(GetCurrentProcess(),0xa074f101u);
+#ifdef AOT_FPS_SESSION_HOST_CHECK
+    __builtin_trap();
+#else
     __asm__ volatile("int $0x29"::"c"(7):"memory");__builtin_unreachable();
+#endif
 }
 _Noreturn void aot_fps_session_fail(void){
     aot_fps_session_fail_reason(AOT_FPS_FAIL_UNSPECIFIED);
