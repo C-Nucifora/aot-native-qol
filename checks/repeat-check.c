@@ -67,5 +67,10 @@ int main(void) {
       dt=.06; repeat_keyboard(&a,0,1); assert(keyboard_step==1);
       dt=0; repeat_keyboard(&a,0,1); assert(keyboard_step==1);
     }
+    /* Valid clock: native 30 Hz (stock_ticks 2) must still pass through. */
+    { RepeatAdapter a=fresh(); unsigned char s[0xa0]={0};
+      dt=1./240; input=0x400;
+      assert(repeat_controller(&a,s,0,2)==7); assert(s[0x34]==2 && !a.lanes[0].state);
+    }
     puts("repeat checks passed: 60/90/120/144/165/240/1000 Hz; edges, release, repeat spacing, 30 Hz passthrough, invalid clocks");
 }
