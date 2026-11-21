@@ -25,7 +25,8 @@ int __stdcall DllMain(void *self,unsigned long reason,void *reserved) {
     for (size_t i=0;i<sizeof(resolution_guards)/sizeof(resolution_guards[0]);i++) {
         const AotPatch *p=&resolution_guards[i];
         if (p->rva>size || p->length>size-p->rva || !matches(base,p)) {
-            OutputDebugStringA("[aot-native] unsupported executable; no patches applied\n");
+            /* Diagnostic only: InitializeASI's own checks decide what arms. */
+            OutputDebugStringA("[aot-native] resolution reference guards differ (modified or unsupported image); resolution extension will refuse\n");
             return 1;
         }
     }
