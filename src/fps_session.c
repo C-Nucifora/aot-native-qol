@@ -214,7 +214,7 @@ AotStatus aot_fps_session_start(void *self){
        !file_path(self,"aot-native-fps.cfg",session.config))return AOT_BAD_RANGE;
     session.log=CreateFileW(path,4,3,0,4,0x80,0);
     if(session.log==(void *)(intptr_t)-1){session.log=0;return AOT_BAD_RANGE;}
-    event("NEW LAUNCH; native menu session; starts stock60; no hotkey/expiry",(unsigned)GetTickCount64());
+    event("NEW LAUNCH; native menu session; starts stock60; no hotkey/expiry",GetTickCount64());
     if(!GetModuleHandleExW(5,(const uint16_t *)(uintptr_t)&aot_fps_session_start,&session.pin))return AOT_PROTECTION_FAILED;
     uint8_t *base=GetModuleHandleW(0);
     if(!fps_native_prepare(base,0xfb5000,&fps_private_guards))return AOT_SIGNATURE_MISMATCH;
