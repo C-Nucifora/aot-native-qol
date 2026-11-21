@@ -1,0 +1,2 @@
+# The FPS config parser is byte-exact; keep LF endings on every checkout.
+config/*.cfg text eol=lf

@@ -55,6 +55,10 @@ Original-font/glyph-derived outputs stay private and must not be redistributed.
 6. Preserve existing aot-native-fps.cfg and saves. Do not copy an experiment config
    from another setup. A missing config defaults to stock60. Higher values remain
    opt-in; this draft does not certify all gameplay timing at every target.
+   Apply in the Options menu writes this file. A file written by hand must be
+   exactly the two lines `version=1` and `fps=N` (N is 60, 90, 120, 144, 165,
+   240, or 0 for Unlimited), each ending in LF; any other bytes, CRLF line
+   endings included, are refused and stock60 is used.
    Keep unrelated RPC, Steam options, AA, counter and other module files unchanged.
 7. On the user's next launch inspect aot-fps-session.log for a NEW LAUNCH and actual
    activation/refusal. Menu entry alone doesn't prove correct rendering/timing.

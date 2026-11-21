@@ -37,8 +37,8 @@ int main(void){
   AotFpsState selected;aot_fps_open(&selected,targets[i]);assert(selected.pending==targets[i]);
   aot_fps_defaults(&selected);assert(selected.pending==60);aot_fps_cancel(&selected);assert(selected.pending==targets[i]);
  }
- const char *invalid[]={"version=1\nfps=61\n","version=1\nfps=241\n","version=1\nfps=060\n","version=1\nfps=240\nextra","version=1\nfps=240","version=1\nfps=\n"};
- for(unsigned i=0;i<6;i++){read_data=invalid[i];fps=17;assert(aot_settings_load(path,&fps)==AOT_SETTINGS_INVALID && fps==17);}
+ const char *invalid[]={"version=1\nfps=61\n","version=1\nfps=241\n","version=1\nfps=060\n","version=1\nfps=240\nextra","version=1\nfps=240","version=1\nfps=\n","version=1\r\nfps=0\r\n"};
+ for(unsigned i=0;i<7;i++){read_data=invalid[i];fps=17;assert(aot_settings_load(path,&fps)==AOT_SETTINGS_INVALID && fps==17);}
  assert(aot_settings_store(path,241)==AOT_SETTINGS_INVALID);
  assert(aot_settings_store(path,60)==AOT_SETTINGS_OK && !strcmp(published,"version=1\nfps=60\n"));
  /* A crash-left temporary is replaced once; one held open by a writer is refused. */
