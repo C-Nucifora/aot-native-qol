@@ -14,7 +14,7 @@ for name in repeat camera ui-clock settings native-state commit; do
  commit) units=src/fps_commit.c;;
  esac
  "$compiler" -std=c11 -O1 -g -Wall -Wextra -Werror -Wno-ignored-attributes \
-  -UNDEBUG -DAOT_API= -fsanitize=address,undefined -Iinclude \
+  -UNDEBUG -DAOT_API= -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude \
   "checks/$name-check.c" $units -lm -o "build/checks/$name"
  "build/checks/$name"
 done

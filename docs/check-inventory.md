@@ -13,9 +13,9 @@ bodies unchanged and without game fixtures or absolute paths:
   persistence/rollback coordination with mocked session/storage callbacks.
 
 Run sh tools/check_portable.sh. It uses Clang with AddressSanitizer and UBSan,
-keeps assertions enabled, writes executables only in build/checks, and neither
-reads game files nor accesses a game process. These are not new tests added to
-fill a checklist and are not gameplay proof.
+fails on any sanitizer report, keeps assertions enabled, writes executables
+only in build/checks, and neither reads game files nor accesses a game process.
+These are not new tests added to fill a checklist and are not gameplay proof.
 
 Excluded private integration checks require generated original-image guards,
 full mapped-image fixtures, or developer-local paths: native menu/resource
