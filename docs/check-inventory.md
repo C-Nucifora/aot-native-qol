@@ -46,6 +46,11 @@ Checks were added in review for code the original checks did not reach:
   set and intervals, session selection versus the bounded experiment, the
   native 30 Hz hold, conflict versus held fatal, write failures and a clock
   that runs backwards. runtime/native_backend.c is not covered.
+- resolution-check.c: aot_resolution_prepare and aot_resolution_capability with
+  a synthetic manifest: the stock table guard, the 13-entry tables, the rel32
+  encoding for each origin kind, no published table or patch after any
+  refusal, and the stock width/alternate-height mode matching.
+  resolution_runtime.c needs the generated manifest and is not covered.
 
 Run sh tools/check_portable.sh. It uses Clang with AddressSanitizer and UBSan,
 fails on any sanitizer report, keeps assertions enabled, writes only in
