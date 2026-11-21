@@ -13,9 +13,10 @@
 4. The identified core game signatures and displaced replay bytes are now
    generated privately. The private migration and package reviews accepted this source-only form. Mod-authored instruction emitters
    remain source, including the camera relay's new XMM15-to-XMM2 argument copy.
-5. Six existing synthetic portable host checks and one session-variant check
-   added in review are included. Full native/image integration checks still need
-   portability work and remain private.
+5. Six existing synthetic portable host checks for the core, the focus module's
+   existing check and one session-variant check added in review are included.
+   Full native/image integration checks still need portability work and remain
+   private.
 6. The reported nape stall passed a user-played replay on 12 November 2026. No broad claim of unchanged
    gameplay across all high-FPS content is made.
 7. AA and HD UI are deliberately excluded. If added later, retain their exact

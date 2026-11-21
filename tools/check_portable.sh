@@ -20,4 +20,19 @@ for name in repeat camera ui-clock settings native-state native-state-session co
   "checks/$name-check.c" $units -lm -o "build/checks/$name"
  "build/checks/$name"
 done
-printf '%s\n' 'PASS seven portable host checks; no game data or process access'
+# The separate focus module's own check, with SYNTHETIC guard bytes. Its sources
+# are copied beside that header, so a local private_guards.h is never included.
+focus=build/checks/focus
+mkdir -p "$focus"
+cp components/focus/aot_mod.h components/focus/focus_asi.c components/focus/patch.c \
+ components/focus/host_checks.c "$focus"
+cat > "$focus/private_guards.h" <<'GUARDS'
+/* SYNTHETIC arbitrary bytes for the host check; not game data. */
+static const uint8_t focus_guard[]={0x11,0x12,0x13,0x14,0x15,0x16,0x17,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e};
+static const uint8_t wndproc_guard[]={0x21,0x22,0x23,0x24,0x25,0x26,0x27,0x28,0x29,0x2a,0x2b,0x2c,0x2d,0x2e,0x2f,0x30};
+GUARDS
+"$compiler" -std=c11 -O1 -g -Wall -Wextra -Werror -Wno-ignored-attributes \
+ -UNDEBUG -DAOT_API= -fsanitize=address,undefined -fno-sanitize-recover=undefined -fdeclspec -DFOCUS_HOST_CHECK \
+ "$focus/host_checks.c" "$focus/focus_asi.c" "$focus/patch.c" -o "$focus/check"
+"$focus/check"
+printf '%s\n' 'PASS eight portable host checks; no game data or process access'

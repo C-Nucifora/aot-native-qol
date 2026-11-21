@@ -15,6 +15,14 @@ regression cases for review fixes, and without game fixtures or absolute paths:
   persistence/rollback coordination with mocked session/storage callbacks, and
   a watchdog-stop Retry notice that never replaces a pending error or job.
 
+The separate focus module's existing check is run as well:
+
+- components/focus/host_checks.c: guards, cold loader-lock refusal, rel32 limits,
+  module pin, publication, and cache/protection rollback through the module's
+  patch.c copy, plus the uncertain-rollback stop. The script writes synthetic
+  guard bytes and copies the module sources beside them in build/checks/focus,
+  so a locally generated private_guards.h is never compiled into the check.
+
 One check was added in review, because the shipped build defines AOT_FPS_SESSION
 and the original native-state check covers only the other variant:
 
@@ -23,10 +31,10 @@ and the original native-state check covers only the other variant:
   for the menu, while display recovery still records display_restored.
 
 Run sh tools/check_portable.sh. It uses Clang with AddressSanitizer and UBSan,
-fails on any sanitizer report, keeps assertions enabled, writes executables
-only in build/checks, and neither reads game files nor accesses a game process.
-The original six are not new tests added to fill a checklist, and none of these
-checks is gameplay proof.
+fails on any sanitizer report, keeps assertions enabled, writes only in
+build/checks, and neither reads game files nor accesses a game process.
+Apart from the session-variant check, these are not new tests added to fill a
+checklist, and none of them is gameplay proof.
 
 Excluded private integration checks require generated original-image guards,
 full mapped-image fixtures, or developer-local paths: native menu/resource
