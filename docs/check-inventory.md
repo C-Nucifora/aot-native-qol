@@ -6,8 +6,9 @@ regression cases for review fixes, and without game fixtures or absolute paths:
 - repeat-check.c: press/release/repeat timing at multiple rates and stock30 bypass.
 - camera-check.c: wall-time angular equivalence and unknown/relative input bypass.
 - ui-clock-check.c: duration, pause/time scale and no double correction.
-- settings-check.c: strict seven targets, mocked atomic IO failures and sidecar
-  ownership cleanup. Filesystem calls are mocked; it writes no real settings.
+- settings-check.c: strict seven targets, mocked atomic IO failures, replacement
+  of a crash-left temporary file and sidecar ownership cleanup. Filesystem calls
+  are mocked; it writes no real settings.
 - native-state-check.c: Apply/recovery state and failure restoration callbacks,
   built without AOT_FPS_SESSION, where finish_apply persists the setting.
 - commit-check.c: process-lifetime copied transaction, matching outcome and

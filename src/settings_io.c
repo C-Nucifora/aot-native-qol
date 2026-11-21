@@ -52,8 +52,11 @@ AotSettingsResult aot_settings_store(const uint16_t *path,unsigned fps) {
     for(size_t i=0;i<length;++i)temporary[i]=path[i];
     temporary[length]='.';temporary[length+1]='t';temporary[length+2]='m';
     temporary[length+3]='p';temporary[length+4]=0;
-    /* CREATE_NEW refuses another writer's or a crash-left temporary file. */
+    /* CREATE_NEW without sharing. A crash-left temporary (exists, 80) is deleted
+     * once; one another writer still holds open cannot be deleted and refuses. */
     void *file=CreateFileW(temporary,0x40000000u,0,0,1,0x80,0);
+    if(file==BAD_HANDLE && GetLastError()==80 && DeleteFileW(temporary))
+        file=CreateFileW(temporary,0x40000000u,0,0,1,0x80,0);
     if(file==BAD_HANDLE)return AOT_SETTINGS_IO_ERROR;
     char config[32];unsigned size=format_config(config,fps);
     int ok=WriteFile(file,config,size,&bytes,0);

@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include "aot_settings_io.h"
 #include "aot_sidecar.h"
-static int exists,fail_write,fail_flush,fail_close,fail_move,temp_owned;
+static int exists,held,fail_write,fail_flush,fail_close,fail_move,temp_owned;
 static unsigned long error;
 static const char *read_data="version=1\nfps=60\n";
 static char published[64];
@@ -20,7 +20,8 @@ int WriteFile(void *f,const void *p,unsigned long n,unsigned long *bytes,void *o
 }
 int FlushFileBuffers(void *f){(void)f;return !fail_flush;}
 int CloseHandle(void *f){(void)f;return !fail_close;}
-int DeleteFileW(const uint16_t *p){(void)p;assert(temp_owned);temp_owned=0;return 1;}
+/* exists: a foreign temporary; held: another writer still has it open. */
+int DeleteFileW(const uint16_t *p){(void)p;if(exists){if(held){error=32;return 0;}exists=0;return 1;}assert(temp_owned);temp_owned=0;return 1;}
 int MoveFileExW(const uint16_t *a,const uint16_t *b,unsigned long flags){(void)a;(void)b;assert(flags==9);if(fail_move)return 0;temp_owned=0;return 1;}
 unsigned long GetLastError(void){return error;}
 int main(void){
@@ -40,7 +41,9 @@ int main(void){
  for(unsigned i=0;i<6;i++){read_data=invalid[i];fps=17;assert(aot_settings_load(path,&fps)==AOT_SETTINGS_INVALID && fps==17);}
  assert(aot_settings_store(path,241)==AOT_SETTINGS_INVALID);
  assert(aot_settings_store(path,60)==AOT_SETTINGS_OK && !strcmp(published,"version=1\nfps=60\n"));
- exists=1;assert(aot_settings_store(path,60)==AOT_SETTINGS_IO_ERROR && !temp_owned);exists=0;
+ /* A crash-left temporary is replaced once; one held open by a writer is refused. */
+ exists=1;published[0]=0;assert(aot_settings_store(path,60)==AOT_SETTINGS_OK && !strcmp(published,"version=1\nfps=60\n") && !exists && !temp_owned);
+ exists=held=1;assert(aot_settings_store(path,60)==AOT_SETTINGS_IO_ERROR && exists && !temp_owned);exists=held=0;
  for(int i=0;i<4;i++){
  fail_write=i==0;fail_flush=i==1;fail_close=i==2;fail_move=i==3;
  assert(aot_settings_store(path,60)==AOT_SETTINGS_IO_ERROR && !temp_owned);
@@ -50,7 +53,7 @@ int main(void){
  assert(aot_fps_apply_persist(&state,1,path)==AOT_SETTINGS_IO_ERROR && state.committed==60 && !state.applying);
  fail_move=0;aot_fps_apply_begin(&state);
  assert(aot_fps_apply_persist(&state,1,path)==AOT_SETTINGS_OK && !state.applying);
- exists=1;aot_fps_apply_begin(&state);assert(aot_fps_apply_persist(&state,0,path)==AOT_SETTINGS_OK);exists=0;
+ exists=held=1;aot_fps_apply_begin(&state);assert(aot_fps_apply_persist(&state,0,path)==AOT_SETTINGS_OK);exists=held=0;
  for(int phase=1;phase<=5;phase++){
   AotSidecar s={0};void *widget=0;assert(aot_sidecar_allocate(&s,(void *)42));
   for(int next=2;next<=phase;next++)assert(aot_sidecar_advance(&s,(AotSidecarPhase)next));
