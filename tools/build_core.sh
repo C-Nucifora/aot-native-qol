@@ -1,9 +1,13 @@
 #!/bin/sh
 # Native resolution+seven-value session menu candidate; never overwrites installed/frozen ASI.
 set -eu
-cd "$(dirname "$0")/.."
-: "${1:?Usage: build_fps_timing_ui.sh private-unpacked.exe private-v3-seven-values-assets}"
+: "${1:?Usage: sh tools/build_core.sh /path/to/supported-unpacked.exe /path/to/generated-seven-value-assets}"
 : "${2:?Private FPS artwork required}"
+# Resolve both inputs against the caller's directory before entering the source root.
+exe_dir=$(CDPATH= cd -- "$(dirname -- "$1")" && pwd)
+assets=$(CDPATH= cd -- "$2" && pwd)
+set -- "$exe_dir/$(basename -- "$1")" "$assets"
+cd "$(dirname "$0")/.."
 out=build/core
 mkdir -p "$out/generated" "$out/runtime"
 python3 tools/runtime_manifest.py "$1" "$out/runtime/fps_session_private_guards.h"
