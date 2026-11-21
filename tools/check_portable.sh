@@ -24,8 +24,9 @@ int main(int argc,char **argv){
 CANARY
 "$compiler" $cflags build/checks/canary.c -o build/checks/canary
 build/checks/canary
+# The group's redirection also hides the shell's report of an aborted canary.
 for fault in ub asan assert; do
- if build/checks/canary "$fault" 2>/dev/null; then
+ if { build/checks/canary "$fault"; } 2>/dev/null; then
   printf '%s\n' "FAIL: a $fault fault did not stop the canary; checks could not fail" >&2
   exit 1
  fi
