@@ -98,6 +98,9 @@ Run sh tools/check_portable.sh. It uses Clang with AddressSanitizer and UBSan,
 and python3 with its standard library for tools-check.py. It fails on any
 sanitizer report or failed case, keeps assertions enabled, writes only in
 build/checks, and neither reads game files nor accesses a game process.
+Before any check runs, a small canary built with the same flags must be
+stopped by a UBSan report, an ASan report and a failed assert; otherwise the
+script fails, because no check could fail either.
 It ignores CC; set AOT_CHECK_CC to use a specific Clang binary.
 Apart from the checks added in review, these are not new tests added to fill a
 checklist, and none of them is gameplay proof.

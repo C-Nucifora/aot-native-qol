@@ -5,6 +5,31 @@ cd "$(dirname "$0")/.."
 mkdir -p build/checks
 # Clang only; a general CC (often gcc) is ignored. AOT_CHECK_CC may name a clang.
 compiler=${AOT_CHECK_CC:-clang}
+# Shared by every C check below, and proved first by the canary.
+cflags='-std=c11 -O1 -g -Wall -Wextra -Werror -Wno-ignored-attributes -UNDEBUG -DAOT_API= -fsanitize=address,undefined -fno-sanitize-recover=undefined'
+# A check proves something only if a UBSan or ASan report, or a failed assert,
+# stops it. Show that once with these exact flags before running any check.
+cat > build/checks/canary.c <<'CANARY'
+#include <assert.h>
+#include <stdlib.h>
+#include <string.h>
+int main(int argc,char **argv){
+ /* Each fault leaves the exit status 0 unless its detector stops the run. */
+ volatile int big=2147483647,sum=0;char *volatile p=malloc(4);
+ if(argc==2 && !strcmp(argv[1],"ub"))sum=big+argc;
+ if(argc==2 && !strcmp(argv[1],"asan")){free(p);volatile char c=p[argc];(void)c;return 0;}
+ if(argc==2 && !strcmp(argv[1],"assert"))assert(argc<0);
+ (void)sum;free(p);return 0;
+}
+CANARY
+"$compiler" $cflags build/checks/canary.c -o build/checks/canary
+build/checks/canary
+for fault in ub asan assert; do
+ if build/checks/canary "$fault" 2>/dev/null; then
+  printf '%s\n' "FAIL: a $fault fault did not stop the canary; checks could not fail" >&2
+  exit 1
+ fi
+done
 for name in repeat camera ui-clock settings native-state native-state-session commit patch owned-files runtime native-backend resolution; do
  flags=
  case "$name" in
@@ -21,9 +46,7 @@ for name in repeat camera ui-clock settings native-state native-state-session co
  native-backend) units='runtime/native_backend.c runtime/runtime.c src/patch.c';flags=-Iruntime;;
  resolution) units='src/resolution.c src/patch.c';;
  esac
- "$compiler" -std=c11 -O1 -g -Wall -Wextra -Werror -Wno-ignored-attributes \
-  -UNDEBUG -DAOT_API= -fsanitize=address,undefined -fno-sanitize-recover=undefined $flags -Iinclude \
-  "checks/$name-check.c" $units -lm -o "build/checks/$name"
+ "$compiler" $cflags $flags -Iinclude "checks/$name-check.c" $units -lm -o "build/checks/$name"
  "build/checks/$name"
 done
 # The separate focus module's own check, with SYNTHETIC guard bytes. Its sources
@@ -37,8 +60,7 @@ cat > "$focus/private_guards.h" <<'GUARDS'
 static const uint8_t focus_guard[]={0x11,0x12,0x13,0x14,0x15,0x16,0x17,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e};
 static const uint8_t wndproc_guard[]={0x21,0x22,0x23,0x24,0x25,0x26,0x27,0x28,0x29,0x2a,0x2b,0x2c,0x2d,0x2e,0x2f,0x30};
 GUARDS
-"$compiler" -std=c11 -O1 -g -Wall -Wextra -Werror -Wno-ignored-attributes \
- -UNDEBUG -DAOT_API= -fsanitize=address,undefined -fno-sanitize-recover=undefined -fdeclspec -DFOCUS_HOST_CHECK \
+"$compiler" $cflags -fdeclspec -DFOCUS_HOST_CHECK \
  "$focus/host_checks.c" "$focus/focus_asi.c" "$focus/patch.c" -o "$focus/check"
 "$focus/check"
 # The session glue over an unchanged copy of the backend, under the name
@@ -63,8 +85,7 @@ static const FpsPrivateGuards fps_private_guards={.timing={0},.clock={0},.timest
   {0x2db0d2,{0xe8,0xc9,0x35,0xe0,0xff}},{0x2db3fa,{0xe8,0xa1,0x32,0xe0,0xff}},
   {0x2de5e1,{0xe8,0xba,0x00,0xe0,0xff}},{0x2de679,{0xe8,0x22,0x00,0xe0,0xff}}}};
 GUARDS
-"$compiler" -std=c11 -O1 -g -Wall -Wextra -Werror -Wno-ignored-attributes \
- -UNDEBUG -DAOT_API= -fsanitize=address,undefined -fno-sanitize-recover=undefined \
+"$compiler" $cflags \
  -DAOT_FPS_SESSION_HOST_CHECK -Dmemcpy=fps_session_memcpy -I"$session" -Iruntime -Iinclude \
  checks/session-check.c src/fps_session.c src/fps_commit.c src/patch.c runtime/runtime.c -o "$session/check"
 "$session/check"
