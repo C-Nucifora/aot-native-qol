@@ -33,6 +33,7 @@ and the original native-state check covers only the other variant:
 Run sh tools/check_portable.sh. It uses Clang with AddressSanitizer and UBSan,
 fails on any sanitizer report, keeps assertions enabled, writes only in
 build/checks, and neither reads game files nor accesses a game process.
+It ignores CC; set AOT_CHECK_CC to use a specific Clang binary.
 Apart from the session-variant check, these are not new tests added to fill a
 checklist, and none of them is gameplay proof.
 

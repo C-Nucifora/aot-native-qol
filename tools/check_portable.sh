@@ -3,7 +3,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p build/checks
-compiler=${CC:-clang}
+# Clang only; a general CC (often gcc) is ignored. AOT_CHECK_CC may name a clang.
+compiler=${AOT_CHECK_CC:-clang}
 for name in repeat camera ui-clock settings native-state native-state-session commit; do
  flags=
  case "$name" in
