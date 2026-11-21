@@ -10,7 +10,7 @@ for name in repeat camera ui-clock settings native-state native-state-session co
  case "$name" in
  repeat) units=src/repeat_adapter.c;;
  camera) units=src/camera_rate.c;;
- ui-clock) units=src/ui_clock.c;;
+ ui-clock) units='src/ui_clock.c src/ui_clock_provider.c';;
  settings) units='src/settings.c src/settings_io.c src/sidecar.c';;
  native-state) units='src/native_fps_state.c src/settings.c';;
  native-state-session) units='src/native_fps_state.c src/settings.c';flags=-DAOT_FPS_SESSION;;

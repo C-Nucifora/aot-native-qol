@@ -9,7 +9,9 @@ did not reach, and without game fixtures or absolute paths:
 - camera-check.c: wall-time angular equivalence, unknown/relative input bypass
   and the pacing-0 gate.
 - ui-clock-check.c: duration, pause/time scale and its (0,16] range, and no
-  double correction.
+  double correction. Since review it also builds ui_clock_provider.c: only the
+  three proven UI roots, on the clock owner thread and with permission, are
+  read, each field from its own offset in a synthetic image.
 - settings-check.c: strict seven targets, mocked atomic IO failures, replacement
   of a crash-left temporary file and sidecar ownership cleanup, load errors
   (missing file versus I/O failure), the absolute drive/UNC path rule and its
