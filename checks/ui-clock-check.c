@@ -18,13 +18,13 @@ int main(void){
     sample.elapsed_seconds=1./240;
     assert(ui_clock_update(&adapter,&root,1.f/60)==37&&calls==1&&near(received,1.f/240));
     /* Already measured / pacing0 / native30 / paused UI remain unchanged. */
-    assert(near(ui_clock_seconds(1.f/240,&sample),1.f/240));
+    sample.elapsed_seconds=1./120;assert(near(ui_clock_seconds(1.f/240,&sample),1.f/240));sample.elapsed_seconds=1./240;
     sample.pacing_mode=0;assert(near(ui_clock_seconds(1.f/60,&sample),1.f/60));sample.pacing_mode=1;
     sample.native_mode=2;assert(near(ui_clock_seconds(1.f/30,&sample),1.f/30));sample.native_mode=1;
     sample.time_scale=0;assert(ui_clock_seconds(0,&sample)==0);
     sample.time_scale=.25f;assert(near(ui_clock_seconds(.25f/60,&sample),.25f/240));
     sample.time_scale=1;sample.sim_seconds=1.f/240;
-    assert(near(ui_clock_seconds(1.f/240,&sample),1.f/240));sample.sim_seconds=1.f/60;
+    sample.elapsed_seconds=1./120;assert(near(ui_clock_seconds(1.f/240,&sample),1.f/240));sample.elapsed_seconds=1./240;sample.sim_seconds=1.f/60;
     sample.current_frame=0;assert(near(ui_clock_seconds(1.f/60,&sample),1.f/60));sample.current_frame=1;
     sample.authorized=0;assert(near(ui_clock_seconds(1.f/60,&sample),1.f/60));sample.authorized=1;
     sample.owner_thread=0;assert(near(ui_clock_seconds(1.f/60,&sample),1.f/60));sample.owner_thread=1;
