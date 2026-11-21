@@ -17,6 +17,8 @@ did not reach, and without game fixtures or absolute paths:
 - commit-check.c: process-lifetime copied transaction, matching outcome and
   persistence/rollback coordination with mocked session/storage callbacks, and
   a watchdog-stop Retry notice that never replaces a pending error or job.
+  Also rollback jobs, the two coordinator fail-stops (a rollback that is not
+  confirmed, a retained target that cannot be requested) and the path rule.
 
 The separate focus module's existing check is run as well:
 
