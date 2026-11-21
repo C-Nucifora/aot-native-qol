@@ -55,7 +55,18 @@ Checks were added in review for code the original checks did not reach:
   file is changed for the check), against a fake checkpoint backend: the target
   set and intervals, session selection versus the bounded experiment, the
   native 30 Hz hold, conflict versus held fatal, write failures and a clock
-  that runs backwards. runtime/native_backend.c is not covered.
+  that runs backwards.
+- native-backend-check.c: the frozen runtime/native_backend.c, also compiled as
+  it is, in a fake image whose guard bytes are synthetic (taken from the image
+  itself). Preparation refuses any guard, flow, mode-call or cap difference;
+  the emitted Wait hook, mode-call relays and timing thunk are checked byte by
+  byte with their branch targets; a selection is confirmed by the owner's Wait;
+  a watchdog stop restores stock and holds it until a new selection; the
+  display gate, including a selection queued while it is held; stock
+  confirmation by the menu poll; conflicts; a write failure that keeps the
+  previous policy; and the fatal stop when owned timing bytes change. The
+  native mode setters cannot run on the host, so mode changes, and which relay
+  reaches which setter, are not covered.
 - resolution-check.c: aot_resolution_prepare and aot_resolution_capability with
   a synthetic manifest: the stock table guard, the 13-entry tables, the rel32
   encoding for each origin kind, no published table or patch after any
